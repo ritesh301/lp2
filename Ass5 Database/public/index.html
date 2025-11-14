@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ass5 - Registration (MongoDB Demo)</title>
+    <style>
+      body {
+        font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial,
+          sans-serif;
+        background: #f6f8fa;
+        margin: 0;
+        color: #222;
+      }
+      .container {
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 16px;
+      }
+      header,
+      footer {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+      }
+      header {
+        border-top: none;
+        border-left: none;
+        border-right: none;
+      }
+      footer {
+        border-bottom: none;
+        border-left: none;
+        border-right: none;
+        color: #666;
+      }
+      form {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        padding: 16px;
+      }
+      label {
+        display: block;
+        margin: 10px 0 6px;
+      }
+      input {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        font: inherit;
+        background: #fff;
+      }
+      button {
+        background: #2a6f97;
+        color: #fff;
+        border: none;
+        padding: 10px 14px;
+        border-radius: 8px;
+        cursor: pointer;
+        margin-top: 12px;
+      }
+      .row {
+        display: grid;
+        gap: 12px;
+      }
+      .msg {
+        margin-top: 12px;
+        padding: 12px 14px;
+        border-radius: 8px;
+        display: none;
+      }
+      .success {
+        background: #ecfdf3;
+        border: 1px solid #d1fadf;
+        color: #0f7b2d;
+      }
+      .error {
+        background: #fff1f0;
+        border: 1px solid #ffd2cf;
+        color: #c0392b;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="container">
+        <h1>Event Registration</h1>
+        <p>
+          Demo form that sends data to Node.js/Express and stores it in MongoDB.
+        </p>
+      </div>
+    </header>
+
+    <main class="container">
+      <form id="regForm" autocomplete="on">
+        <div class="row">
+          <div>
+            <label for="name">Name</label>
+            <input
+              id="name"
+              name="name"
+              type="text"
+              placeholder="Your name"
+              required
+            />
+          </div>
+          <div>
+            <label for="email">Email</label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              placeholder="you@example.com"
+              required
+            />
+          </div>
+          <div>
+            <label for="mobile">Mobile</label>
+            <input
+              id="mobile"
+              name="mobile"
+              type="text"
+              placeholder="10 digit number"
+              required
+            />
+          </div>
+        </div>
+        <button type="submit">Register</button>
+        <div id="msg" class="msg"></div>
+      </form>
+    </main>
+
+    <footer>
+      <div class="container">© 2025 Ass5 Demo</div>
+    </footer>
+
+    <script>
+      const form = document.getElementById("regForm");
+      const msg = document.getElementById("msg");
+
+      function show(type, text) {
+        msg.className = "msg " + (type === "success" ? "success" : "error");
+        msg.textContent = text;
+        msg.style.display = "block";
+      }
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        msg.style.display = "none";
+
+        const data = Object.fromEntries(new FormData(form).entries());
+
+        try {
+          const res = await fetch("/api/register", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(data),
+          });
+          const out = await res.json();
+          if (out.ok) {
+            show("success", "Saved! ID: " + out.id);
+            form.reset();
+          } else {
+            show(
+              "error",
+              (out.errors && out.errors.join(", ")) || out.error || "Error"
+            );
+          }
+        } catch (err) {
+          show("error", "Network error: " + err.message);
+        }
+      });
+    </script>
+  </body>
+</html>

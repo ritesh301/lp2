@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>View Registrations - Ass5</title>
+    <style>
+      body {
+        font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial,
+          sans-serif;
+        background: #f6f8fa;
+        margin: 0;
+        color: #222;
+      }
+      .container {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 16px;
+      }
+      header {
+        background: #fff;
+        border-bottom: 1px solid #e5e7eb;
+        padding: 16px 0;
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-size: 1.4rem;
+      }
+      .desc {
+        color: #666;
+        margin: 0;
+      }
+      .controls {
+        margin: 16px 0;
+        display: flex;
+        gap: 10px;
+      }
+      .btn {
+        background: #2a6f97;
+        color: #fff;
+        border: none;
+        padding: 10px 14px;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+      .btn:hover {
+        background: #1f5676;
+      }
+      .table-wrap {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        overflow: auto;
+        margin: 16px 0;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th,
+      td {
+        padding: 12px;
+        border-bottom: 1px solid #e5e7eb;
+        text-align: left;
+      }
+      th {
+        background: #f9fafb;
+        font-weight: 600;
+      }
+      tr:last-child td {
+        border-bottom: none;
+      }
+      .meta {
+        color: #666;
+        font-size: 0.9rem;
+      }
+      .count {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: #2a6f97;
+      }
+      .empty {
+        background: #fff1f0;
+        border: 1px solid #ffd2cf;
+        color: #c0392b;
+        padding: 12px 14px;
+        border-radius: 8px;
+      }
+      .loading {
+        text-align: center;
+        padding: 20px;
+        color: #666;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="container">
+        <h1>Registration Data</h1>
+        <p class="desc">All registrations stored in MongoDB</p>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="controls">
+        <button id="refreshBtn" class="btn">🔄 Refresh</button>
+        <button id="backBtn" class="btn" onclick="window.location.href='/'">
+          ← Back to Form
+        </button>
+      </div>
+
+      <div id="stats" class="meta"></div>
+
+      <div id="loading" class="loading">Loading data...</div>
+      <div id="empty" class="empty" style="display: none">
+        No registrations found. Submit the form first!
+      </div>
+
+      <div id="tableWrap" class="table-wrap" style="display: none">
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 200px">ID</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Mobile</th>
+              <th>Registered At</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </main>
+
+    <script>
+      const tbody = document.getElementById("tbody");
+      const stats = document.getElementById("stats");
+      const loading = document.getElementById("loading");
+      const empty = document.getElementById("empty");
+      const tableWrap = document.getElementById("tableWrap");
+      const refreshBtn = document.getElementById("refreshBtn");
+
+      async function loadData() {
+        loading.style.display = "block";
+        empty.style.display = "none";
+        tableWrap.style.display = "none";
+
+        try {
+          const res = await fetch("/api/registrations");
+          const data = await res.json();
+
+          loading.style.display = "none";
+
+          if (!data.ok || data.registrations.length === 0) {
+            empty.style.display = "block";
+            stats.innerHTML =
+              '<span class="count">0</span> registrations found.';
+            return;
+          }
+
+          tbody.innerHTML = "";
+          data.registrations.forEach((r) => {
+            const tr = document.createElement("tr");
+            const date = new Date(r.createdAt).toLocaleString();
+            tr.innerHTML = `
+            <td><code>${r._id}</code></td>
+            <td>${r.name}</td>
+            <td>${r.email}</td>
+            <td>${r.mobile}</td>
+            <td class="meta">${date}</td>
+          `;
+            tbody.appendChild(tr);
+          });
+
+          tableWrap.style.display = "block";
+          stats.innerHTML = `<span class="count">${data.registrations.length}</span> registration(s) found.`;
+        } catch (err) {
+          loading.style.display = "none";
+          empty.textContent = "Error loading data: " + err.message;
+          empty.style.display = "block";
+        }
+      }
+
+      refreshBtn.addEventListener("click", loadData);
+      loadData();
+    </script>
+  </body>
+</html>
